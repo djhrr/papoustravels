@@ -117,6 +117,27 @@ permalink: /papou-cooks/
     <p>A family cookbook and recipe box from Papou's kitchen — organized by chapter, easy to follow while you cook, and ready to print.</p>
   </div>
 
+  {% set guides = [] %}
+  {% for item in collections.recipes %}
+    {% if item.data.type == "guide" %}
+      {% set guides = (guides.push(item), guides) %}
+    {% endif %}
+  {% endfor %}
+
+  {% if guides.length %}
+    <div class="recent-posts" style="margin-top:18px">
+      <h4>Prep &amp; Planning Guides</h4>
+      <ul>
+        {% for guide in guides %}
+          <li>
+            <a href="{{ guide.url }}">{{ guide.data.title }}</a>
+            {% if guide.data.totalTime %}<span class="post-date">{{ guide.data.totalTime }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
   {% if collections.recipeChapters.length %}
     <div class="recent-posts" style="margin-top:18px">
       <h4>Cookbook Chapters</h4>
