@@ -19,11 +19,12 @@ A static travel blog built with [Eleventy (11ty)](https://www.11ty.dev/) and dep
 - "Latest from YouTube" section (always shown) pulling videos at build time (`src/_data/youtube.js`). It tries the channel RSS feed first; if YouTube returns 404 for the feed it falls back to reading the channel Videos page, and if that fails too it shows a "coming soon" line with a channel link
 - Sidebar calendar events from a private Google Calendar iCal feed, filtered to the next 7 days (`src/_data/calendar.js`)
 - Random gallery image widget picking from `assets/blog-images/` on each page load (`src/_data/galleryImages.js`)
+- Sidebar **Cookbook** card linking to `/papou-cooks/`
 - Mission bar tagline: *"A recorded trail of my life for those I love — down the roads that shaped who I became."*
 
 ### Navigation
 - Gallery link opens Google Photos album in a new tab
-- Nav bar: Home, Blog, Gallery. Trips and Contact were removed (the `comingSoon()` toast code remains in `base.njk`)
+- Nav bar: Home, Blog, Cookbook (`/papou-cooks/` — titled **Papou Cooks** inside the page), Gallery. Trips and Contact were removed (the `comingSoon()` toast code remains in `base.njk`)
 
 ### Blog (`src/blog/index.njk`)
 - **Card grid layout** — 2 columns on desktop, 1 on mobile; each card shows thumbnail, date, title, excerpt
@@ -37,7 +38,23 @@ A static travel blog built with [Eleventy (11ty)](https://www.11ty.dev/) and dep
 - Individual post template (`src/_layouts/post.njk`) shows date and optional time
 - `time:` frontmatter field (format: `"HH:MM"` 24hr, must be quoted) enables ordering of multiple posts on the same date
 - All 454 blog images downloaded locally from Blogger CDN — no external image dependencies
-- All links in posts open in new tab (HTML anchors and markdown links via `markdown-it-link-attributes`)
+- External links in posts and recipes open in a new tab (`markdown-it-link-attributes` matches `http://` and `https://`), while internal site links navigate in the same tab
+
+### Cookbook — Papou Cooks (`src/papou-cooks/`)
+- Hybrid **Family Cookbook + Recipe Box** section at `/papou-cooks/`, styled with the site's CSS theme variables (`--banner`, `--nav`, `--muted`, `--teal`, `--bg`) so all color and holiday themes apply automatically
+- Eleventy collections (`recipes` and `recipeChapters` in `.eleventy.js`) sort entries by `order` then `date` and group them into chapters
+- Landing page (`src/papou-cooks/index.njk`) includes:
+  - Top **Featured Guide / Recipe** spotlight (items marked `featured: true`)
+  - Chapter and **How-To Guides** filter tabs (`All`, each chapter, `How-To Guides`)
+  - 2-column recipe box cards that display a photo when provided or a clean index-card style when no photo is set
+  - Sidebar with **About Papou Cooks**, **Prep & Planning Guides**, and **Cookbook Chapters** jump links
+- Recipe & Guide layout (`src/_layouts/recipe.njk`, auto-applied via `src/papou-cooks/papou-cooks.json`):
+  - Quick-glance bar (`ovenTemp`, `prepTime`, `chillTime`, `cookTime`, `totalTime`, `yield`), optional **Papou's Note** callout, and **Original Recipe ↗** button when `sourceUrl` is set
+  - Side-by-side **Ingredients** checklist and numbered **Directions** on desktop (stacked on mobile); both ingredients and steps are tap-to-check with `sessionStorage` persistence and a **Reset Checks** button
+  - **Print Recipe / Print Guide** button with clean `@media print` styling
+- Initial chapters & entries:
+  - **Christmas Cookies**: Featured guide *Planning for Christmas Cooking* (`/papou-cooks/planning-for-christmas-cooking/`, with a redirect from `/papou-cooks/christmas-cookie-game-plan/`) plus 8 recipe cards (*Sugar Cookies*, *Papou's Chocolate Drop Cookies*, *Peanut Butter Fingers*, *Buttery Shortbread Cookies*, *Thumbprint Cookies*, *Easy Italian Christmas Cookies*, *Peanut Butter Blossoms*, *No-Bake Cookies*)
+  - **Dinners**: *Papou's Spaghetti*
 
 ### Admin (`/admin/`)
 - Passphrase-protected browser-based admin panel — no server required
@@ -126,15 +143,45 @@ layout: post
 ---
 ```
 
+## Papou Cooks Recipe / Guide Frontmatter
+
+Files placed in `src/papou-cooks/*.md` automatically use the `recipe` layout via `src/papou-cooks/papou-cooks.json`.
+
+```yaml
+---
+title: "Recipe or Guide Title"
+type: recipe                # "recipe" (default) or "guide"
+chapter: "Dinners"          # groups entries into Cookbook chapters
+featured: false             # optional — set true to spotlight at top of /papou-cooks/
+order: 10                   # optional — controls display order
+date: 2026-12-13
+description: "Short one-sentence summary."
+ovenTemp: "350°F"           # optional
+prepTime: "20 min"          # optional
+chillTime: "1 hr"           # optional
+cookTime: "15 min"          # optional
+totalTime: "55 min"         # optional
+yield: "4–6 servings"       # optional
+sourceUrl: "https://..."    # optional — adds Original Recipe ↗ button
+note: "Optional Papou's Note shown at top of card."
+ingredients:                # optional — renders interactive checklist column
+  - "1 cup flour"
+  - group: "Frosting"
+    items:
+      - "2 cups powdered sugar"
+---
+```
+
 ---
 
 ## Project Structure
 
 ```
 src/
-  _layouts/         # base.njk, post.njk
+  _layouts/         # base.njk, post.njk, recipe.njk
   _data/            # youtube.js, calendar.js, galleryImages.js, theme.json
   blog/             # *.md blog posts
+  papou-cooks/      # index.njk, papou-cooks.json, *.md recipes & prep guides
   admin/            # index.njk — hosted admin panel
   index.njk         # homepage
 assets/
