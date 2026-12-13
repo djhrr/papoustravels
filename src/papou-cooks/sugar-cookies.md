@@ -9,6 +9,7 @@ ovenTemp: "375°F"
 chillTime: "1+ hr"
 cookTime: "8–10 min"
 yield: "Large batch (cut-out shapes)"
+sourceUrl: "https://www.allrecipes.com/recipe/24462/thick-cut-outs/"
 note: "Start this dough first (or the night before) so it has at least 1 hour to chill. Save the 6 leftover egg whites in a covered jar in the fridge for breakfast!"
 ingredients:
   - group: "Cookies"
@@ -40,3 +41,6 @@ ingredients:
 7. Bake for **8 to 10 minutes**. Allow cookies to cool on the baking sheet for 5 minutes before removing to a wire rack.
 8. While the cookies are baking, make the frosting: mix together the confectioners' sugar, vegetable oil, and vanilla extract until smooth. Gradually add enough hot water to achieve a spreadable consistency.
 9. Spread the frosting over the **warm** cookies and let set completely before stacking.
+
+### Source
+- Adapted from [Allrecipes: Thick Cut-Outs](https://www.allrecipes.com/recipe/24462/thick-cut-outs/).

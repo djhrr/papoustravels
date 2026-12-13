@@ -16,7 +16,8 @@ permalink: /papou-cooks/
     {# Featured Spotlight (optional: mark an entry with featured: true) #}
     {% for item in collections.recipes %}
       {% if item.data.featured %}
-        <article class="cooks-featured">
+        {% set featChapter = (item.data.chapter or item.data.category or "From the Kitchen") | lower | replace(" ", "-") %}
+        <article class="cooks-featured" data-chapter="{{ featChapter }}" data-type="{{ item.data.type or 'recipe' }}">
           <div class="cooks-featured-label">
             {% if item.data.type == "guide" %}Featured Guide{% else %}Featured Recipe{% endif %}
             {% if item.data.chapter %} · {{ item.data.chapter }}{% endif %}
@@ -159,6 +160,7 @@ permalink: /papou-cooks/
     const tabs = document.getElementById('cooks-tabs');
     if (!tabs) return;
     const chapters = Array.from(document.querySelectorAll('.cookbook-chapter'));
+    const featured = Array.from(document.querySelectorAll('.cooks-featured'));
 
     tabs.addEventListener('click', function (e) {
       const btn = e.target.closest('.sort-btn');
@@ -167,6 +169,12 @@ permalink: /papou-cooks/
 
       tabs.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+
+      featured.forEach(f => {
+        if (filter === 'all') f.style.display = '';
+        else if (filter === 'type:guide') f.style.display = f.dataset.type === 'guide' ? '' : 'none';
+        else f.style.display = f.dataset.chapter === filter ? '' : 'none';
+      });
 
       chapters.forEach(ch => {
         const cards = Array.from(ch.querySelectorAll('.recipe-box-card'));
