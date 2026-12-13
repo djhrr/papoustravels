@@ -3,10 +3,10 @@ const markdownItLinkAttr = require("markdown-it-link-attributes");
 
 module.exports = function(eleventyConfig) {
 
-  // Configure markdown-it to open all links in new tab
+  // Configure markdown-it to open external links in new tab
   const md = markdownIt({ html: true, linkify: true })
     .use(markdownItLinkAttr, {
-      matcher(href) { return true; },
+      matcher(href) { return /^https?:\/\//i.test(href); },
       attrs: { target: "_blank", rel: "noopener noreferrer" }
     });
   eleventyConfig.setLibrary("md", md);
@@ -31,7 +31,7 @@ module.exports = function(eleventyConfig) {
       });
   });
 
-  // Create a collection for Papou Cooks recipes
+  // Create a collection for Papou Cooks recipes & guides
   eleventyConfig.addCollection("recipes", function(collectionApi) {
     return collectionApi
       .getFilteredByGlob("src/papou-cooks/*.md")
@@ -41,6 +41,29 @@ module.exports = function(eleventyConfig) {
         if (aOrder !== bOrder) return aOrder - bOrder;
         return new Date(b.data.date || 0) - new Date(a.data.date || 0);
       });
+  });
+
+  // Group Papou Cooks entries by cookbook chapter
+  eleventyConfig.addCollection("recipeChapters", function(collectionApi) {
+    const items = collectionApi
+      .getFilteredByGlob("src/papou-cooks/*.md")
+      .sort((a, b) => {
+        const aOrder = a.data.order ?? 9999;
+        const bOrder = b.data.order ?? 9999;
+        if (aOrder !== bOrder) return aOrder - bOrder;
+        return new Date(b.data.date || 0) - new Date(a.data.date || 0);
+      });
+
+    const map = new Map();
+    for (const item of items) {
+      const name = item.data.chapter || item.data.category || "From the Kitchen";
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!map.has(name)) {
+        map.set(name, { name, slug, items: [] });
+      }
+      map.get(name).items.push(item);
+    }
+    return Array.from(map.values());
   });
   
   // Add useful filters

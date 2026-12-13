@@ -2,32 +2,93 @@
 layout: base
 ---
 
+{% set entryType = type or "recipe" %}
+{% set currentChapter = chapter or category %}
+
 <section class="main-col post-page recipe-page">
-  <article class="post recipe">
+  <article class="post recipe-sheet {{ 'guide-sheet' if entryType == 'guide' else '' }}">
     <header class="post-header recipe-header">
       <div class="recipe-header-top">
-        {% if category %}
-          <span class="recipe-badge">{{ category }}</span>
-        {% endif %}
-        <button type="button" class="print-recipe-btn" onclick="window.print()">Print Recipe</button>
+        <div class="recipe-badges">
+          <span class="recipe-badge {{ 'badge-guide' if entryType == 'guide' else '' }}">
+            {{ "How-To Guide" if entryType == "guide" else "Recipe Card" }}
+          </span>
+          {% if currentChapter %}
+            <span class="recipe-chapter-pill">{{ currentChapter }}</span>
+          {% endif %}
+        </div>
+        <div class="recipe-actions">
+          {% if sourceUrl %}
+            <a href="{{ sourceUrl }}" target="_blank" rel="noopener noreferrer" class="source-recipe-btn">Original Recipe ↗</a>
+          {% endif %}
+          <button type="button" class="reset-checks-btn" id="reset-checks-btn" style="display:none">Reset Checks</button>
+          <button type="button" class="print-recipe-btn" onclick="window.print()">Print {{ "Guide" if entryType == "guide" else "Recipe" }}</button>
+        </div>
       </div>
+
       <h1>{{ title }}</h1>
       {% if description %}
         <p class="recipe-subtitle">{{ description }}</p>
       {% endif %}
-      {% if prepTime or cookTime or totalTime or yield %}
+
+      {% if ovenTemp or prepTime or chillTime or cookTime or totalTime or yield %}
         <div class="recipe-meta-bar">
-          {% if prepTime %}<div class="recipe-meta-item"><strong>Prep:</strong> {{ prepTime }}</div>{% endif %}
-          {% if cookTime %}<div class="recipe-meta-item"><strong>Cook / Bake:</strong> {{ cookTime }}</div>{% endif %}
-          {% if totalTime %}<div class="recipe-meta-item"><strong>Total:</strong> {{ totalTime }}</div>{% endif %}
-          {% if yield %}<div class="recipe-meta-item"><strong>Makes:</strong> {{ yield }}</div>{% endif %}
+          {% if ovenTemp %}<div class="recipe-meta-item"><span>Oven</span><strong>{{ ovenTemp }}</strong></div>{% endif %}
+          {% if prepTime %}<div class="recipe-meta-item"><span>Prep</span><strong>{{ prepTime }}</strong></div>{% endif %}
+          {% if chillTime %}<div class="recipe-meta-item"><span>Chill</span><strong>{{ chillTime }}</strong></div>{% endif %}
+          {% if cookTime %}<div class="recipe-meta-item"><span>Bake / Cook</span><strong>{{ cookTime }}</strong></div>{% endif %}
+          {% if totalTime %}<div class="recipe-meta-item"><span>Total</span><strong>{{ totalTime }}</strong></div>{% endif %}
+          {% if yield %}<div class="recipe-meta-item"><span>Makes</span><strong>{{ yield }}</strong></div>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if note %}
+        <div class="papou-note">
+          <strong>Papou's Note:</strong> {{ note }}
         </div>
       {% endif %}
     </header>
 
-    <div class="post-content recipe-content">
-      {{ content | safe }}
-    </div>
+    {% if image %}
+      <div class="recipe-hero-img">
+        <img src="{{ image }}" alt="{{ title | escape }}">
+      </div>
+    {% endif %}
+
+    {% if ingredients and ingredients.length %}
+      <div class="recipe-two-col">
+        <aside class="ingredients-box" aria-label="Ingredients">
+          <h2>Ingredients</h2>
+          <p class="check-hint">Tap items to check off as you go</p>
+          <ul class="ingredient-checklist">
+            {% for item in ingredients %}
+              {% if item.group %}
+                <li class="ingredient-group-title">{{ item.group }}</li>
+                {% for sub in item.items %}
+                  <li class="checkable-item" tabindex="0" role="checkbox" aria-checked="false">
+                    <span class="check-box" aria-hidden="true"></span>
+                    <span class="check-text">{{ sub }}</span>
+                  </li>
+                {% endfor %}
+              {% else %}
+                <li class="checkable-item" tabindex="0" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span class="check-text">{{ item }}</span>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </aside>
+
+        <div class="post-content recipe-content recipe-directions">
+          {{ content | safe }}
+        </div>
+      </div>
+    {% else %}
+      <div class="post-content recipe-content">
+        {{ content | safe }}
+      </div>
+    {% endif %}
 
     <footer class="post-footer">
       <a href="/papou-cooks/" class="back-to-blog">← Back to Papou Cooks</a>
@@ -37,18 +98,109 @@ layout: base
 
 <aside class="sidebar">
   <div class="recent-posts">
-    <h4>More from Papou Cooks</h4>
+    <h4>{% if currentChapter %}In {{ currentChapter }}{% else %}More in Papou Cooks{% endif %}</h4>
     {% if collections.recipes.length %}
       <ul>
         {% for item in collections.recipes %}
-          <li>
-            <a href="{{ item.url }}">{{ item.data.title }}</a>
-            {% if item.data.category %}<span class="post-date">{{ item.data.category }}</span>{% endif %}
-          </li>
+          {% if (not currentChapter) or ((item.data.chapter or item.data.category) == currentChapter) %}
+            <li>
+              <a href="{{ item.url }}" class="{{ 'current-recipe-link' if item.url == page.url else '' }}">{{ item.data.title }}</a>
+              <span class="post-date">{{ "How-To Guide" if item.data.type == "guide" else (item.data.yield or "Recipe") }}</span>
+            </li>
+          {% endif %}
         {% endfor %}
       </ul>
     {% else %}
       <p style="margin:0;font-size:.9rem;color:#666">More recipes coming soon.</p>
     {% endif %}
   </div>
+
+  {% if collections.recipeChapters.length > 1 %}
+    <div class="recent-posts" style="margin-top:18px">
+      <h4>All Chapters</h4>
+      <ul>
+        {% for ch in collections.recipeChapters %}
+          <li>
+            <a href="/papou-cooks/#chapter-{{ ch.slug }}">{{ ch.name }}</a>
+            <span class="post-date">{{ ch.items.length }} {{ "entry" if ch.items.length == 1 else "entries" }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
 </aside>
+
+<script>
+  (function () {
+    const storageKey = 'papou-cooks-checks:' + window.location.pathname;
+    const resetBtn = document.getElementById('reset-checks-btn');
+
+    // Make ordered list steps in directions checkable too
+    const stepItems = Array.from(document.querySelectorAll('.recipe-content ol > li'));
+    stepItems.forEach(li => {
+      li.classList.add('checkable-step');
+      li.setAttribute('tabindex', '0');
+      li.setAttribute('role', 'checkbox');
+      li.setAttribute('aria-checked', 'false');
+    });
+
+    const allCheckables = Array.from(document.querySelectorAll('.checkable-item, .checkable-step'));
+    if (!allCheckables.length) return;
+
+    function loadState() {
+      try {
+        return JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveState() {
+      const checkedIndices = [];
+      allCheckables.forEach((el, idx) => {
+        if (el.classList.contains('is-checked')) checkedIndices.push(idx);
+      });
+      try { sessionStorage.setItem(storageKey, JSON.stringify(checkedIndices)); } catch (e) {}
+      if (resetBtn) resetBtn.style.display = checkedIndices.length ? '' : 'none';
+    }
+
+    function toggle(el) {
+      const checked = el.classList.toggle('is-checked');
+      el.setAttribute('aria-checked', checked ? 'true' : 'false');
+      saveState();
+    }
+
+    // Restore checks for current session
+    const saved = loadState();
+    saved.forEach(idx => {
+      if (allCheckables[idx]) {
+        allCheckables[idx].classList.add('is-checked');
+        allCheckables[idx].setAttribute('aria-checked', 'true');
+      }
+    });
+    if (resetBtn && saved.length) resetBtn.style.display = '';
+
+    allCheckables.forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        toggle(el);
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          toggle(el);
+        }
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        allCheckables.forEach(el => {
+          el.classList.remove('is-checked');
+          el.setAttribute('aria-checked', 'false');
+        });
+        saveState();
+      });
+    }
+  })();
+</script>
