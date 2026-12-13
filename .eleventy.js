@@ -30,6 +30,18 @@ module.exports = function(eleventyConfig) {
         return bDate - aDate;
       });
   });
+
+  // Create a collection for Papou Cooks recipes
+  eleventyConfig.addCollection("recipes", function(collectionApi) {
+    return collectionApi
+      .getFilteredByGlob("src/papou-cooks/*.md")
+      .sort((a, b) => {
+        const aOrder = a.data.order ?? 9999;
+        const bOrder = b.data.order ?? 9999;
+        if (aOrder !== bOrder) return aOrder - bOrder;
+        return new Date(b.data.date || 0) - new Date(a.data.date || 0);
+      });
+  });
   
   // Add useful filters
   eleventyConfig.addFilter("readableDate", dateObj => {

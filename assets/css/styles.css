@@ -388,3 +388,37 @@ a.button{display:inline-block;background:var(--teal);color:#fff;padding:8px 12px
 .blog-card-excerpt { font-size: .87rem; color: #555; line-height: 1.5; flex: 1; margin: 0 0 12px; }
 .blog-card-body .read-more { font-size: .82rem; color: var(--banner); font-weight: 600; text-decoration: none; align-self: flex-start; }
 .blog-card-body .read-more:hover { text-decoration: underline; }
+
+/* ── Papou Cooks ─────────────────────────────────── */
+.cooks-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+.cooks-page h1 { font-size: 2rem; margin: 0 0 6px; color: var(--nav); }
+.cooks-intro { margin: 0; color: #555; font-size: .95rem; }
+
+.cooks-empty { background: #fff; border-radius: 10px; padding: 36px 28px; text-align: center; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 2px 10px rgba(0,0,0,.06); border-top: 4px solid var(--banner); }
+.cooks-empty h2 { margin: 0 0 10px; color: var(--banner); font-size: 1.4rem; }
+.cooks-empty p { margin: 0 0 10px; color: #444; font-size: 1rem; }
+.cooks-empty .cooks-empty-note { margin: 0; color: #777; font-size: .88rem; }
+
+.recipe-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.recipe-badge, .recipe-badge-sm { display: inline-block; background: var(--muted); color: var(--banner); font-weight: 600; border-radius: 999px; }
+.recipe-badge { padding: 4px 12px; font-size: .82rem; }
+.recipe-badge-sm { padding: 2px 9px; font-size: .74rem; margin-right: 6px; }
+.recipe-subtitle { margin: 0 0 16px; color: #555; font-size: 1.02rem; }
+
+.recipe-meta-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; background: var(--bg); padding: 12px 16px; border-radius: 6px; font-size: .92rem; color: #333; border-left: 4px solid var(--teal); }
+.recipe-meta-item strong { color: var(--nav); }
+
+.print-recipe-btn { background: var(--banner); color: #fff; border: none; border-radius: 20px; padding: 6px 16px; font-size: .84rem; font-family: inherit; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+.print-recipe-btn:hover { opacity: .88; }
+
+.recipe-content h2 { margin: 28px 0 12px; font-size: 1.35rem; color: var(--banner); border-bottom: 1px solid #eee; padding-bottom: 6px; }
+.recipe-content h3 { margin: 20px 0 8px; font-size: 1.1rem; color: var(--nav); }
+.recipe-content ul, .recipe-content ol { padding-left: 22px; margin: 10px 0 18px; }
+.recipe-content li { margin: 6px 0; }
+
+@media print {
+  .site-banner, .header-white, .site-nav, .mission, .sidebar, .post-footer, .print-recipe-btn, .footer-spacer { display: none !important; }
+  body { background: #fff !important; }
+  .container { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .post { box-shadow: none !important; border: none !important; padding: 0 !important; }
+}

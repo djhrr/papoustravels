@@ -1,0 +1,92 @@
+---
+layout: base
+title: Papou Cooks
+permalink: /papou-cooks/
+---
+
+<section class="main-col cooks-page">
+  <div class="cooks-header">
+    <div>
+      <h1>Papou Cooks</h1>
+      <p class="cooks-intro">Step-by-step directions, recipes, and notes from Papou's kitchen.</p>
+    </div>
+    {% if collections.recipes.length > 1 %}
+      <div class="sort-buttons" id="recipe-filters" aria-label="Filter recipes by category">
+        <button class="sort-btn active" data-category="all">All</button>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if collections.recipes.length %}
+    <div class="blog-grid" id="recipe-list">
+      {% for recipe in collections.recipes %}
+        {% set thumb = recipe.data.image or (recipe.content | firstImage) %}
+        <article class="blog-card recipe-card" data-category="{{ recipe.data.category or 'Uncategorized' }}">
+          <a href="{{ recipe.url }}" class="blog-card-img-link">
+            {% if thumb %}
+              <img class="blog-card-img" src="{{ thumb }}" alt="{{ recipe.data.title | escape }}" loading="lazy">
+            {% else %}
+              <div class="blog-card-img-placeholder">🍳</div>
+            {% endif %}
+          </a>
+          <div class="blog-card-body">
+            <div class="post-meta">
+              {% if recipe.data.category %}<span class="recipe-badge-sm">{{ recipe.data.category }}</span>{% endif %}
+              {% if recipe.data.yield %}<span>Makes {{ recipe.data.yield }}</span>{% endif %}
+            </div>
+            <h2 class="blog-card-title"><a href="{{ recipe.url }}">{{ recipe.data.title }}</a></h2>
+            <p class="blog-card-excerpt">{{ recipe.data.description or (recipe.content | firstParagraph) }}</p>
+            <a href="{{ recipe.url }}" class="read-more">View directions →</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="cooks-empty">
+      <h2>The Kitchen Is Warming Up</h2>
+      <p>Recipes and step-by-step cooking directions are on the way — starting with Christmas cookies!</p>
+      <p class="cooks-empty-note">Check back soon as Papou adds ingredients, prep plans, and baking directions here.</p>
+    </div>
+  {% endif %}
+</section>
+
+<aside class="sidebar">
+  <div class="about-blog">
+    <h4>About Papou Cooks</h4>
+    <p>A collection of Papou's favorite recipes, baking plans, and step-by-step kitchen directions — easy to follow and ready to print whenever it's time to cook.</p>
+  </div>
+</aside>
+
+{% if collections.recipes.length > 1 %}
+<script>
+  (function () {
+    const filterBar = document.getElementById('recipe-filters');
+    const cards = Array.from(document.querySelectorAll('#recipe-list .recipe-card'));
+    const categories = Array.from(new Set(cards.map(c => c.dataset.category).filter(Boolean))).sort();
+
+    if (categories.length <= 1) {
+      filterBar.style.display = 'none';
+      return;
+    }
+
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'sort-btn';
+      btn.dataset.category = cat;
+      btn.textContent = cat;
+      filterBar.appendChild(btn);
+    });
+
+    filterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sort-btn');
+      if (!btn) return;
+      const chosen = btn.dataset.category;
+      filterBar.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cards.forEach(c => {
+        c.style.display = (chosen === 'all' || c.dataset.category === chosen) ? '' : 'none';
+      });
+    });
+  })();
+</script>
+{% endif %}

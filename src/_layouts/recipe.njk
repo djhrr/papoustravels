@@ -1,0 +1,54 @@
+---
+layout: base
+---
+
+<section class="main-col post-page recipe-page">
+  <article class="post recipe">
+    <header class="post-header recipe-header">
+      <div class="recipe-header-top">
+        {% if category %}
+          <span class="recipe-badge">{{ category }}</span>
+        {% endif %}
+        <button type="button" class="print-recipe-btn" onclick="window.print()">Print Recipe</button>
+      </div>
+      <h1>{{ title }}</h1>
+      {% if description %}
+        <p class="recipe-subtitle">{{ description }}</p>
+      {% endif %}
+      {% if prepTime or cookTime or totalTime or yield %}
+        <div class="recipe-meta-bar">
+          {% if prepTime %}<div class="recipe-meta-item"><strong>Prep:</strong> {{ prepTime }}</div>{% endif %}
+          {% if cookTime %}<div class="recipe-meta-item"><strong>Cook / Bake:</strong> {{ cookTime }}</div>{% endif %}
+          {% if totalTime %}<div class="recipe-meta-item"><strong>Total:</strong> {{ totalTime }}</div>{% endif %}
+          {% if yield %}<div class="recipe-meta-item"><strong>Makes:</strong> {{ yield }}</div>{% endif %}
+        </div>
+      {% endif %}
+    </header>
+
+    <div class="post-content recipe-content">
+      {{ content | safe }}
+    </div>
+
+    <footer class="post-footer">
+      <a href="/papou-cooks/" class="back-to-blog">← Back to Papou Cooks</a>
+    </footer>
+  </article>
+</section>
+
+<aside class="sidebar">
+  <div class="recent-posts">
+    <h4>More from Papou Cooks</h4>
+    {% if collections.recipes.length %}
+      <ul>
+        {% for item in collections.recipes %}
+          <li>
+            <a href="{{ item.url }}">{{ item.data.title }}</a>
+            {% if item.data.category %}<span class="post-date">{{ item.data.category }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="margin:0;font-size:.9rem;color:#666">More recipes coming soon.</p>
+    {% endif %}
+  </div>
+</aside>
